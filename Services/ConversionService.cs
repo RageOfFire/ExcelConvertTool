@@ -96,7 +96,7 @@ try {{
                     return (false, "Timed out waiting for Excel to respond.");
                 }
 
-                string combined = (stdOut + stdErr).Trim();
+                string combined = (stdOut.ToString() + stdErr.ToString()).Trim();
                 return (process.ExitCode == 0 && stdErr.Length == 0, combined);
             }
             catch (Exception ex)
