@@ -39,6 +39,10 @@ namespace ExcelConverterTool
             Font = new Font("Segoe UI", 9.5F);
             AllowDrop = true;
 
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+            if (File.Exists(iconPath))
+                Icon = new Icon(iconPath);
+
             // ---- Ribbon-style header ----
             Panel header = new()
             {
