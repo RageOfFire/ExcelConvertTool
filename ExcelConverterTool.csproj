@@ -11,4 +11,8 @@
     <ApplicationIcon Condition="Exists('Assets\app.ico')">Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Assets\app.ico')" />
+  </ItemGroup>
+
 </Project>
