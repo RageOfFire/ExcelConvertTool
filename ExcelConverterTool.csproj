@@ -9,6 +9,7 @@
     <AssemblyName>ExcelConverterTool</AssemblyName>
     <RootNamespace>ExcelConverterTool</RootNamespace>
     <ApplicationIcon Condition="Exists('Assets\app.ico')">Assets\app.ico</ApplicationIcon>
+    <Configurations>Debug;Release;Full</Configurations>
   </PropertyGroup>
 
   <ItemGroup>

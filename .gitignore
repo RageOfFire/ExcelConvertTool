@@ -1,0 +1,43 @@
+# .NET / Visual Studio / VS Code build artifacts
+bin/
+obj/
+publish/
+out/
+
+# VS / Rider / VS Code user files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+*.DotSettings.user
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+
+# NuGet
+*.nupkg
+**/packages/*
+!**/packages/build/
+*.nuget.props
+*.nuget.targets
+
+# Rider/ReSharper
+_ReSharper*/
+*.[Rr]esharper
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor swap/backup files
+*.swp
+*~
