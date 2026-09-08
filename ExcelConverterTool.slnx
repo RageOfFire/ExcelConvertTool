@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Full" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="ExcelConverterTool.csproj">
+    <BuildType Solution="Full|*" Project="Release" />
+  </Project>
+</Solution>

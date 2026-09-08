@@ -22,6 +22,8 @@ namespace ExcelConverterTool
         private readonly ExcelButton _btnClear;
         private readonly ExcelButton _btnConvert;
         private readonly ExcelButton _btnOpenFolder;
+        private readonly ExcelButton _btnApiKey;
+        private readonly ComboBox _cmbEngine;
         private readonly CheckBox _chkSameFolder;
         private readonly TextBox _txtOutputFolder;
         private readonly ExcelButton _btnBrowseOutput;
@@ -102,8 +104,9 @@ namespace ExcelConverterTool
             FlowLayoutPanel toolbar = new()
             {
                 Dock = DockStyle.Top,
-                Height = 42,
+                Height = 90, // tall enough for two wrapped rows of buttons
                 FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true,
                 Margin = new Padding(0, 0, 0, 10)
             };
 
@@ -122,11 +125,40 @@ namespace ExcelConverterTool
             _btnOpenFolder = MakeButton("📂 Open Output Folder", ExcelButtonStyle.Secondary, 170);
             _btnOpenFolder.Click += (s, e) => OpenOutputFolder();
 
+            _btnApiKey = MakeButton("🔑 CloudConvert Key…", ExcelButtonStyle.Secondary, 170);
+            _btnApiKey.Click += (s, e) => new ApiKeyDialog().ShowDialog(this);
+
+            // Engine picker - NPOI (offline) or CloudConvert (needs API key,
+            // no install required either way).
+            var lblEngine = new Label
+            {
+                Text = "Engine:",
+                AutoSize = true,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Margin = new Padding(10, 12, 4, 0),
+                ForeColor = ExcelColors.TextMain
+            };
+            _cmbEngine = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Width = 150,
+                Margin = new Padding(0, 8, 10, 0)
+            };
+            _cmbEngine.Items.AddRange(new object[] { "NPOI", "CloudConvert" });
+            _cmbEngine.SelectedIndex = 0; // NPOI default - fully offline, fastest
+
+            // Load a previously-saved key (if any) so CloudConvert conversions
+            // work without re-entering it every launch.
+            ConversionService.CloudConvertApiKey = ApiKeyStore.Load();
+
+            toolbar.Controls.Add(lblEngine);
+            toolbar.Controls.Add(_cmbEngine);
             toolbar.Controls.Add(_btnAddFiles);
             toolbar.Controls.Add(_btnRemove);
             toolbar.Controls.Add(_btnClear);
             toolbar.Controls.Add(_btnConvert);
             toolbar.Controls.Add(_btnOpenFolder);
+            toolbar.Controls.Add(_btnApiKey);
             body.Controls.Add(toolbar);
 
             // ---- Output folder row ----
@@ -348,7 +380,13 @@ namespace ExcelConverterTool
                     outPath = Path.Combine(outFolder, Path.GetFileNameWithoutExtension(srcPath) + ".xlsx");
                 }
 
-                var (ok, output) = await ConversionService.ConvertAsync(srcPath, outPath);
+                ConversionEngine engine = _cmbEngine.SelectedItem?.ToString() switch
+                {
+                    "CloudConvert" => ConversionEngine.CloudConvert,
+                    _ => ConversionEngine.Npoi
+                };
+
+                var (ok, output) = await ConversionService.ConvertAsync(srcPath, outPath, engine);
 
                 item.SubItems[2].Text = ok ? "✓ Done" : "✗ Failed";
                 item.ForeColor = ok ? ExcelColors.Success : ExcelColors.Danger;

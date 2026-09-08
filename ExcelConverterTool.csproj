@@ -16,4 +16,8 @@
     <None Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" Condition="Exists('Assets\app.ico')" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="NPOI" Version="2.7.1" />
+  </ItemGroup>
+
 </Project>

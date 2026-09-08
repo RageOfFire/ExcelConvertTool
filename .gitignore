@@ -41,3 +41,14 @@ desktop.ini
 # Editor swap/backup files
 *.swp
 *~
+
+# Local secrets this app writes to %AppData% at runtime, not the repo -
+# listed here only as a safety net in case a debug run ever points at
+# a local path instead.
+cloudconvert.key
+libreoffice_path.txt
+
+# Test/sample spreadsheets - keep the repo free of real files people
+# drop in for local testing.
+*.xls
+*.xlsx
