@@ -1,0 +1,86 @@
+name: Build and Release
+
+# Runs only when you push a version tag (e.g. `git tag v1.2.0 && git push
+# origin v1.2.0`). GitHub itself creates the tag/release trigger when you
+# create a new tag through the web UI too. Builds both variants and
+# attaches them straight to that tag's Release - no separate internal
+# workflow-artifact upload.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write  # needed to create/update the Release and upload assets
+
+env:
+  PROJECT_PATH: ExcelConverterTool.csproj
+  RUNTIME: win-x64
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore ${{ env.PROJECT_PATH }}
+
+      # Version = the tag name (e.g. "v1.2.0"). Used in both zip filenames.
+      - name: Set version from tag
+        id: version
+        shell: pwsh
+        run: echo "VERSION=${{ github.ref_name }}" >> $env:GITHUB_OUTPUT
+
+      # --- Framework-dependent build ("lite") ---
+      # Requires the .NET 8 Desktop Runtime on the target machine, but
+      # produces a smaller output. Multi-file (no PublishSingleFile).
+      - name: Publish (Framework-dependent)
+        run: >
+          dotnet publish ${{ env.PROJECT_PATH }}
+          -c Release
+          -r ${{ env.RUNTIME }}
+          --self-contained false
+          -p:PublishSingleFile=false
+          -o publish/lite
+
+      # --- Self-contained build ("full") ---
+      # Bundles the .NET runtime itself, so it runs on machines with
+      # no .NET installed at all. Larger output, still multi-file.
+      - name: Publish (Self-contained)
+        run: >
+          dotnet publish ${{ env.PROJECT_PATH }}
+          -c Release
+          -r ${{ env.RUNTIME }}
+          --self-contained true
+          -p:PublishSingleFile=false
+          -o publish/full
+
+      # Zip each output folder's contents (not the folder itself) so
+      # extracting the zip drops the files directly where the user
+      # points it, instead of inside an extra nested folder.
+      - name: Zip builds
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/lite/* -DestinationPath "ExcelConverterTool_${{ steps.version.outputs.VERSION }}_lite.zip"
+          Compress-Archive -Path publish/full/* -DestinationPath "ExcelConverterTool_${{ steps.version.outputs.VERSION }}_full.zip"
+
+      # Attaches both zips to the Release for the tag that triggered this
+      # run. If the tag was created via "Draft a new release" in the UI,
+      # this updates that same release; otherwise it creates one.
+      - name: Create/Update GitHub Release with build assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ExcelConverterTool_${{ steps.version.outputs.VERSION }}_lite.zip
+            ExcelConverterTool_${{ steps.version.outputs.VERSION }}_full.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
