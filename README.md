@@ -4,6 +4,18 @@ A standalone Windows Forms app, spun out of `ITHelpdeskToolkit`'s Excel
 troubleshooter, dedicated to one job: converting legacy `.xls` (and
 `.xlsb`/`.xlsm`/`.xlt`/`.xlw`) workbooks to `.xlsx`.
 
+---
+
+### 💼 Work With Me
+
+Enjoying this project or need something custom?
+
+I'm available for freelance work, whether it's **building something new, fixing issues, or improving existing projects**.
+
+[![Hire Me on Fiverr](https://img.shields.io/badge/Hire_Me_on-Fiverr-1DBF73?style=for-the-badge)](https://www.fiverr.com/s/0DDdX0r)
+
+---
+
 Styled like Excel itself (green ribbon header, white cards, flat green
 buttons), it supports:
 
